@@ -1,15 +1,15 @@
 <!doctype html><html lang="pt-br"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste de conexão</title>
-<style>body{font:16px/1.5 system-ui;margin:20px;max-width:720px}td{padding:4px 10px 4px 0;vertical-align:top}.ok{color:#0a7a35;font-weight:700}.ruim{color:#b51f14}</style>
+<style>body{font:16px/1.5 system-ui;margin:20px;max-width:720px}td{padding:4px 10px 4px 0;vertical-align:top;overflow-wrap:anywhere}.ok{color:#0a7a35;font-weight:700}.ruim{color:#b51f14}</style>
 <h1>Teste de conexão do ao vivo</h1><p id="r">Testando...</p><table id="t"></table>
 <script>
-const L=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://test.mosquitto.org:8081/','wss://ws.postman-echo.com/raw','wss://echo.websocket.org/','wss://ntfy.sh/jogosdaviradateste/ws','wss://relay.damus.io','wss://nos.lol','wss://tracker.openwebtorrent.com','wss://tracker.webtorrent.dev'];
+// cada item: endereço | usuário | senha. Dá para testar outros pondo a lista depois do # no endereço, separada por vírgula
+const L=(location.hash.length>4?decodeURIComponent(location.hash.slice(1)):'wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt,wss://mqtt.eclipseprojects.io/mqtt,wss://test.mosquitto.org:8081/mqtt,wss://demo.tbmq.io/mqtt|demo,wss://iot.coreflux.cloud/mqtt,wss://public.cloud.shiftr.io/|public|public').split(',').map(x=>x.split('|'));
 const E=new TextEncoder(),J=(...L)=>{const o=new Uint8Array(L.reduce((a,b)=>a+b.length,0));let i=0;for(const x of L){o.set(x,i);i+=x.length}return o},S=s=>{const b=E.encode(s);return J([b.length>>8,b.length&255],b)},P=(t,c)=>J([t,c.length],c);
-const top_='jogos-da-virada/teste'+Math.random().toString(36).slice(2,8),t=document.getElementById('t');let boa=0;
-L.forEach((u,k)=>{const tr=t.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.textContent=u.replace('wss://','');b.textContent='...';const t0=performance.now(),T=[];const diz=(x,c)=>{T.push(x+' '+Math.round(performance.now()-t0)+'ms');b.textContent=T.join(', ');if(c)b.className=c};
- const mq=/mqtt|mosquitto/.test(u);let w;try{w=mq?new WebSocket(u,'mqtt'):new WebSocket(u)}catch(e){return diz('erro '+e.message,'ruim')}w.binaryType='arraybuffer';
- w.onopen=()=>{diz('abriu',mq?'':'ok');if(mq)w.send(P(0x10,J([0,4,77,81,84,84,4,2,0,45],S('jvt'+Math.random().toString(16).slice(2,14)))));else setTimeout(()=>w.close(),1500)};
- w.onmessage=e=>{if(!mq)return;const d=new Uint8Array(e.data),c=d[0]>>4;if(c===2){diz('entrou '+d[3]);w.send(P(0x82,J([0,1],S(top_+k+'/+'),[0])))}else if(c===9){diz('assinou');w.send(P(0x31,J(S(top_+k+'/e'),E.encode('oi'))))}else if(c===3){diz('mensagem ida e volta','ok');boa++;document.getElementById('r').textContent='Funcionando em '+boa;w.send(P(0x31,S(top_+k+'/e')));setTimeout(()=>w.close(),400)}};
- w.onclose=e=>{if(b.className!=='ok')diz('fechou '+e.code,'ruim')}});
-fetch('https://ntfy.sh/jogosdaviradateste/json?poll=1').then(r=>{const tr=t.insertRow();tr.insertCell().textContent='https ntfy.sh';tr.insertCell().textContent='http '+r.status}).catch(e=>{const tr=t.insertRow();tr.insertCell().textContent='https ntfy.sh';tr.insertCell().textContent='erro '+e.message});
+const base='jogos-da-virada/teste'+Math.random().toString(36).slice(2,8),t=document.getElementById('t');let boa=0;
+L.forEach(([u,us,se],k)=>{const tr=t.insertRow(),a=tr.insertCell(),b=tr.insertCell();a.textContent=u.replace('wss://','');b.textContent='...';const t0=performance.now(),T=[];const diz=(x,c)=>{T.push(x+' '+Math.round(performance.now()-t0)+'ms');b.textContent=T.join(', ');if(c)b.className=c};
+ let w;try{w=new WebSocket(u,'mqtt')}catch(e){return diz('erro '+e.message,'ruim')}w.binaryType='arraybuffer';
+ w.onopen=()=>{diz('abriu');const f=2|(us?128:0)|(se?64:0);w.send(P(0x10,J([0,4,77,81,84,84,4,f,0,45],S('jvt'+Math.random().toString(16).slice(2,14)),us?S(us):[],se?S(se):[])))};
+ w.onmessage=e=>{const d=new Uint8Array(e.data),c=d[0]>>4;if(c===2){diz('entrou '+d[3]);w.send(P(0x82,J([0,1],S(base+k+'/+'),[0])))}else if(c===9){diz('assinou');w.send(P(0x31,J(S(base+k+'/e'),E.encode('oi'))))}else if(c===3){diz('mensagem ida e volta','ok');boa++;document.getElementById('r').textContent='Funcionando em '+boa;w.send(P(0x31,S(base+k+'/e')));setTimeout(()=>w.close(),400)}};
+ w.onclose=e=>{if(b.className!=='ok')diz('fechou '+e.code+(e.reason?' '+e.reason:''),'ruim')}});
 setTimeout(()=>{if(!boa)document.getElementById('r').textContent='Nenhum servidor respondeu nesta rede'},15000);
 </script></html>
