@@ -1445,7 +1445,7 @@ D.vsala=()=>{const a=vv();if(!a)return go(J.S.vj||'migue');if(V?.sala!==a.s)abre
   $('vsT').textContent=P.length?`Na sala: ${P.length}`:'';$('vsB').textContent=!dn?'':[k>1?L.dica(k):'',aus.length?`${J.list(aus.map(p=>p.n))} ${aus.length>1?'estão com o celular apagado e ficam':'está com o celular apagado e fica'} de fora.`:''].filter(Boolean).join(' ');$('vsB').hidden=!$('vsB').textContent;
   $('vsJ').hidden=$('vsJt').hidden=!dn;bota('vsJ',Object.entries(LV).map(([i,l])=>`<button data-a="vJogo" data-g="${i}" aria-pressed="${i===jg}">${l.arte()}<b>${l.nome}</b></button>`).join(''));$('vsO').hidden=!rola;
   const emJogo=g&&!dn?g.J.map((id,s)=>[id,s]).filter(([id,s])=>TJ(g).vivo(g,s)&&!vistoV(id)):[];bota('vsV',emJogo.length?`<p>Já estava jogando e trocou de celular ou de navegador? Toque no seu nome.</p><div class="quem">${emJogo.map(([,s])=>`<button data-a="vVolta" data-i="${s}">${av(g,s)}${q1(g,s)}</button>`).join('')}</div>`:'');
-  $('vsC').hidden=!dn;$('vsC').className=rola?'alt':'go';$('vsC').disabled=on.length<2||on.length>L.max||!(V.lig>0);$('vsC').textContent=on.length>L.max?`${L.nome}: no máximo ${L.max} celulares`:on.length<2?'Esperando a turma entrar':`Começar ${rola?'outra partida de ':''}${L.nome} com ${on.length}`;
+  $('vsC').hidden=!dn;$('vsC').className=rola?'alt':'go';$('vsC').disabled=on.length<2||on.length>L.max||!(V.lig>0);$('vsC').textContent=on.length>L.max?`${L.nome}: no máximo ${L.max} celulares`:on.length<2?'Esperando a turma entrar':`${!rola?'Começar':(g.tipo||'migue')===jg?'Começar outra partida de':'Trocar para'} ${L.nome} com ${on.length}`;
   if(dn&&cx.vsLink!==linkV()){cx.vsLink=linkV();J.qr('vsR',linkV())}};
 const N1=(m,z,e)=>z===e?'Você':q1(m,z),n1=(m,z,e)=>z===e?'você':q1(m,z);
 let olhaV=false,tA=0,pesV=[];
