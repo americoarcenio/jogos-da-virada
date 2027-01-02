@@ -1463,7 +1463,7 @@ const TJ=g=>LV[g?.tipo]||LV.migue,VIT=g=>g.tipo?'w_'+g.tipo:'w',JG=()=>LV[V?.doc
 /* ---------- ao vivo: cada um no seu celular, e o que um faz aparece na hora para todos ----------
    A sala é um documento {v,ts,by,P,fora,w,h,g} que todos guardam por inteiro. Quem age publica a versão seguinte; se dois agirem juntos, todos ficam com a mesma: a mais nova e, no empate, a mais antiga no relógio.
    Não existe celular chefe: se um apagar, os outros seguem */
-const VERS=self.VERS_TESTE||4,atualiza=v=>{try{if(sessionStorage.getItem('migue-versao')>=v)return;sessionStorage.setItem('migue-versao',v)}catch{return}save();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())};
+const VERS=self.VERS_TESTE||5,atualiza=v=>{try{if(sessionStorage.getItem('migue-versao')>=v)return;sessionStorage.setItem('migue-versao',v)}catch{return}save();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())};
 const rt=x=>x*(self.RITMO||1); // os testes aceleram as esperas
 let V=null;const vv=()=>J.S.vv,ID=()=>vv().id,VC=/^#vivo-([0-9a-z]{10})$/i;
 const melhor=(a,b)=>!b||a.v>b.v||a.v===b.v&&(a.ts<b.ts||a.ts===b.ts&&a.by<b.by);
@@ -1798,7 +1798,8 @@ const L=J.L={
   // bloqueio: duas peças da mesma cor na mesma casa da volta. Ninguém passa nem para ali, nem o dono
   bloq:(m,c)=>c>=0&&m.pc.some((P,z)=>L.vivo(m,z)&&P.filter(p=>L.cel(m,z,p)===c).length>1),
   noBloq:(m,s,i)=>{const p=m.pc[s][i],c=L.cel(m,s,p);return c>=0&&m.pc[s].filter(q=>q===p).length>1},
-  cabe:(m,s,p,d)=>p<0?d===6||d===1:p+d<=L.G(m),
+  // da casinha só sai com dados iguais; cada dado do par pode tirar uma peça
+  par:m=>!!m.lt&&m.lt.d[0]===m.lt.d[1],cabe:(m,s,p,d)=>p<0?L.par(m):p+d<=L.G(m),
   livre:(m,s,p,d)=>{if(p<0)return!L.bloq(m,L.cel(m,s,0));for(let k=1;k<=d;k++)if(L.bloq(m,L.cel(m,s,p+k)))return false;return true},
   // jogadas possíveis [peça, dado]. Dados iguais com bloqueio formado: o primeiro tem que mexer o bloqueio
   ops(m){const s=m.turn,O=[...new Set(m.ds)].flatMap(d=>m.pc[s].flatMap((p,i)=>L.cabe(m,s,p,d)&&L.livre(m,s,p,d)?[[i,d]]:[]));if(m.ds.length===2&&m.ds[0]===m.ds[1]){const Q=O.filter(([i])=>L.noBloq(m,s,i));if(Q.length)return Q}return O},
@@ -1846,7 +1847,7 @@ const age=f=>{if(an)return;if(loc()){f(J.S.ml);save();D.ludom()}else if(J.V.lig>
 const nm=(m,s,e)=>s===e&&!loc()?'você':esc(m.nm[s]),NM=(m,s,e)=>s===e&&!loc()?'Você':esc(m.nm[s]);
 // só conta o que muda o jogo; jogada comum não vira texto
 const conta=(m,t,e)=>{if(!t)return'';if(t.tres)return'Dados iguais 3 vezes: perdeu a vez.';const X=[...new Set(t.mv.flatMap(v=>v.x.map(([z])=>z)))];
-  if(!t.mv.length)return m.ph==='move'?'':t.pre?'Preso no bloqueio.':'Sem jogada.';
+  if(!t.mv.length)return m.ph==='move'?'':t.pre?'Preso no bloqueio.':t.d[0]!==t.d[1]&&m.pc[t.s].some(p=>p<0)?'Só sai da casinha com dados iguais.':'Sem jogada.';
   return X.length?`Mandou ${list(X.map(z=>nm(m,z,e)))} para casa!`:t.mv.some(v=>v.ch)?'Chegou no sol!':t.mv.at(-1).bl?'Fez um bloqueio!':''};
 // última jogada em uma linha: fica na tela para quem não viu os dados rolarem
 const ultima=(m,t,e)=>t?`${NM(m,t.s,e)} tirou ${t.d[0]} e ${t.d[1]}. ${conta(m,t,e)}`.trim():'';
@@ -1859,7 +1860,7 @@ const painel=(m,e)=>{const s=m.turn,eu=e===s&&m.ph!=='fim',t=m.lt;let h='',p='',
   else if(m.ph==='fim'){h=`${NM(m,m.fim,e)} ganhou!`;const V=m.J.map((_,z)=>[m.q[z],esc(m.nm[z])]).filter(z=>z[0]).sort((a,c)=>c[0]-a[0]);p=`Vitórias: ${V.map(z=>z[1]+' '+z[0]).join(', ')}`;b=`<div class="bB">${B('luOutra','Jogar outra','go')}</div>`}
   else if(!eu){h=`Vez de ${esc(m.nm[s])}`;p=info||(!loc()&&!J.V.vistoV(m.J[s])?'Celular sem sinal. Dá para pular a vez no Menu.':e<0&&!J.S.vv?.tela?'Você entra na próxima partida.':ultima(m,t,e))}
   else if(m.ph==='rola'){h=loc()?`Vez de ${esc(m.nm[s])}`:'Sua vez';p=info||ultima(m,t,e)+(t&&t.s===s?' Jogue de novo.':'');b=`<div class="bB">${B('luRola','Jogar os dados','go')}</div>`}
-  else{const O=L.ops(m),d=dadoV(m,O);h=`${loc()?esc(m.nm[s])+', ande':'Ande'} ${d}`;p=info||(L.obriga(m)?'Dados iguais: mexa o seu bloqueio.':'Toque na peça.');
+  else{const O=L.ops(m),d=dadoV(m,O);h=`${loc()?esc(m.nm[s])+', ande':'Ande'} ${d}`;p=info||(L.obriga(m)?'Dados iguais: mexa o seu bloqueio.':O.some(([i])=>m.pc[s][i]<0)?'Dados iguais: dá para tirar peça da casinha.':'Toque na peça.');
     b=`<div class="dG">${m.ds.map(v=>`<button data-a="luDado" data-i="${v}" aria-label="Usar o ${v}" class="${v===d?'us':''}"${O.some(o=>o[1]===v)?'':' disabled'}>${J.dado(v,CR[m.cor[s]],'')}</button>`).join('')}</div>`}
   return `<div><h3><span>${h}</span></h3>${p?`<p>${p}</p>`:''}</div>${b}`};
 const pintaPainel=()=>{const m=jogo();if(!m)return;J.V.bota('luP',painel(m,quem(m)));const z=CR[m.cor[an?an.t.s:m.ph==='fim'?m.fim:m.turn]];$('luP').style.cssText=`--c:${z[0]};--k:${z[1]}`};
@@ -1896,12 +1897,12 @@ $('luS').addEventListener('keydown',ev=>{const el=ev.target.closest('.pz.sim');i
 Object.assign(A,{
   luVivo(){J.S.lloc=0;if(J.S.vv)J.S.vv.tela=0;J.V.abre('ludo')},luTela(){J.S.lloc=0;J.V.telao('ludo')},
   luUm(){if(J.S.ml&&J.S.ml.ph!=='fim'){J.S.lloc=1;J.V.cx.lu=0;return go('ludom')}const t=J.S.t;if(!t){J.S.next='ludo';return go('roda')}if(t.n>8){$('l0E').textContent='O ludo vai até 8 pessoas.';return}J.S.ml=L.novo(Array.from({length:t.n},(_,i)=>({id:'r'+i,n:J.who(i),k:i})),(J.S.ml?.h||0)+1,rnd(t.n),{});J.S.lloc=1;J.V.cx.lu=0;go('ludom');J.awake()},
-  luRola(){dv=0;if(meu()?.ph==='rola')age(g=>L.rola(g))},luAnda(_,i){const m=meu();if(m?.ph!=='move')return;const O=L.ops(m),d=dadoV(m,O);if(!O.some(o=>o[0]===i&&o[1]===d))return diz(L.obriga(m)?'Mexa o bloqueio primeiro.':L.cabe(m,m.turn,m.pc[m.turn][i],d)?'Tem um bloqueio no caminho.':`Essa peça não pode andar ${d}.`);if(Date.now()-toque<250)return;toque=Date.now();age(g=>L.anda(g,i,d))},
+  luRola(){dv=0;if(meu()?.ph==='rola')age(g=>L.rola(g))},luAnda(_,i){const m=meu();if(m?.ph!=='move')return;const O=L.ops(m),d=dadoV(m,O);if(!O.some(o=>o[0]===i&&o[1]===d))return diz(L.obriga(m)?'Mexa o bloqueio primeiro.':L.cabe(m,m.turn,m.pc[m.turn][i],d)?'Tem um bloqueio no caminho.':m.pc[m.turn][i]<0?'Só sai da casinha com dados iguais.':`Essa peça não pode andar ${d}.`);if(Date.now()-toque<250)return;toque=Date.now();age(g=>L.anda(g,i,d))},
   luDado(_,v){const m=meu();if(m?.ph==='move'){dv=v;info='';pecas(m,quem(m));pintaPainel()}},
   luOutra(){if(!loc())return A.vComeca();const o=J.S.ml;J.S.ml=L.novo(o.J.map((id,i)=>({id,n:o.nm[i],k:o.lk[i]})),o.h+1,o.st+1,Object.fromEntries(o.J.map((id,i)=>[id,o.q[i]])));J.V.cx.lu=0;save();D.ludom()},
   luMenu(){const m=jogo(),l=loc();pula=[m.h,m.nb,m.turn].join();ask(`<h2>Ludo</h2><button class="go" data-a="shut">Voltar para a partida</button><button class="alt" data-a="luRegras">Regras</button>${l?'':'<button class="alt" data-a="vChama">Chamar gente ou trocar de jogo</button>'}${!l&&m.ph!=='fim'&&m.turn!==quem(m)?`<button class="alt" data-a="luPula">Pular a vez de ${esc(m.nm[m.turn])}</button>`:''}${l||m.ph==='fim'?'':'<button class="alt" data-a="vMenuT">Tirar alguém que foi embora</button>'}<button class="alt" data-a="luNova">Começar outra partida</button><button class="alt" data-a="${l?'luSaiu':'vSai'}">${l?'Sair':'Sair da sala'}</button>`)},
   luPula(){shut();age(g=>{if(g.ph!=='fim'&&[g.h,g.nb,g.turn].join()===pula)L.passa(g)})},luNova(){shut();A.luOutra()},luSaiu(){shut();J.S.lloc=0;go('ludo')},
-  luRegras(){shut();ask(`<h2>Ludo</h2><ol><li>Leve as 4 peças até o sol, no meio.</li><li>Cada dado anda uma peça. Peça sai de casa com <b>1 ou 6</b>.</li><li>Caiu em cima de alguém? A peça volta para casa e você joga de novo.</li><li>Na <b>estrela</b> ninguém é comido.</li><li><b>Duas peças juntas</b> são um bloqueio: ninguém passa.</li><li><b>Dados iguais</b> jogam de novo, mas quem tem bloqueio precisa mexer nele primeiro. Três vezes seguidas perde a vez.</li><li>Para entrar no sol, o número é exato.</li></ol><button class="go" data-a="shut">Entendi</button>`)}
+  luRegras(){shut();ask(`<h2>Ludo</h2><ol><li>Leve as 4 peças até o sol, no meio.</li><li>Cada dado anda uma peça.</li><li>Da casinha, a peça só sai com <b>dados iguais</b>. Cada dado tira uma.</li><li>Caiu em cima de alguém? A peça volta para casa e você joga de novo.</li><li>Na <b>estrela</b> ninguém é comido.</li><li><b>Duas peças juntas</b> são um bloqueio: ninguém passa.</li><li><b>Dados iguais</b> jogam de novo, mas quem tem bloqueio precisa mexer nele primeiro. Três vezes seguidas perde a vez.</li><li>Para entrar no sol, o número é exato.</li></ol><button class="go" data-a="shut">Entendi</button>`)}
 });
 }
 </script>
