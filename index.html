@@ -607,7 +607,7 @@ a.papel{text-decoration:none}
 #mapa .bmP{justify-content:flex-start;gap:14px}#mapa .bmP>.bB{margin-top:auto}
 /* ludo */
 #treta h2,#ludo h2{font-size:clamp(44px,12vw,76px);line-height:1}#ludo .wrap{gap:14px}#ludo .tx{display:grid;gap:12px}#l0E:empty{display:none}
-#ludom .bm{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#ludom .bmM{margin:4px 6px}#ludom .bmP{height:212px}.pz{transition:transform .16s linear;pointer-events:none}.pz .ha{fill:transparent}.pz.sim .ha{fill:var(--tinta);animation:al .6s ease-in-out infinite alternate}
+#ludom .bm{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#ludom .bmM{margin:4px 6px}#ludom .bmP{height:212px}.pz{transition:transform .1s linear;pointer-events:none}.pz .ha{fill:transparent}.pz.sim .ha{fill:var(--tinta);animation:al .6s ease-in-out infinite alternate}
 .pz:focus{outline:none}.pz:focus-visible .ha{stroke:var(--red);stroke-width:12}
 .casa{transition:opacity .2s}.casa.longe{opacity:.45}.casa .vez{fill:none;stroke:var(--tinta);stroke-width:5;display:none}.casa.on .vez{display:block}
 .dG{display:flex;justify-content:center;gap:16px}.dG .dd{width:64px;height:64px}.dG.ro .dd{animation:ro .17s linear infinite}
@@ -1463,7 +1463,7 @@ const TJ=g=>LV[g?.tipo]||LV.migue,VIT=g=>g.tipo?'w_'+g.tipo:'w',JG=()=>LV[V?.doc
 /* ---------- ao vivo: cada um no seu celular, e o que um faz aparece na hora para todos ----------
    A sala é um documento {v,ts,by,P,fora,w,h,g} que todos guardam por inteiro. Quem age publica a versão seguinte; se dois agirem juntos, todos ficam com a mesma: a mais nova e, no empate, a mais antiga no relógio.
    Não existe celular chefe: se um apagar, os outros seguem */
-const VERS=self.VERS_TESTE||5,atualiza=v=>{try{if(sessionStorage.getItem('migue-versao')>=v)return;sessionStorage.setItem('migue-versao',v)}catch{return}save();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())};
+const VERS=self.VERS_TESTE||6,atualiza=v=>{try{if(sessionStorage.getItem('migue-versao')>=v)return;sessionStorage.setItem('migue-versao',v)}catch{return}save();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload())};
 const rt=x=>x*(self.RITMO||1); // os testes aceleram as esperas
 let V=null;const vv=()=>J.S.vv,ID=()=>vv().id,VC=/^#vivo-([0-9a-z]{10})$/i;
 const melhor=(a,b)=>!b||a.v>b.v||a.v===b.v&&(a.ts<b.ts||a.ts===b.ts&&a.by<b.by);
@@ -1784,7 +1784,7 @@ Object.assign(A,{
 /* ---------- ludo de 2 a 8: cruz clássica até 4 pessoas; de 5 a 8, quadrado com duas pontas por lado. Regras sem tela ---------- */
 const {$,esc,D,A,SCR,go,ask,shut,save,rnd,list}=J,CR=J.CR;
 // por número de pontas: C casas de cada lado da ponta, T casas na volta, K casas no corredor da cor
-const TAB={4:{C:6,T:52,K:5},8:{C:3,T:68,K:3}},PONTAS=n=>n<5?4:8,PECAS=4;
+const TAB={4:{C:6,T:52,K:5},8:{C:3,T:68,K:3}},PONTAS=n=>n<5?4:8,PECAS=4,COMEU=25;
 // onde começa a ponta k na volta. No de 8, as duas pontas do mesmo lado têm 3 casas de ligação entre elas
 const BASE=(m,k)=>m.N===4?k*13:(k>>1)*17+(k&1)*10;
 const L=J.L={
@@ -1794,7 +1794,7 @@ const L=J.L={
   segura:(m,c)=>{const C=TAB[m.N].C;for(let k=0;k<m.N;k++){const r=c-BASE(m,k);if(r===C+2||r===C>>1)return true}return false},
   novo(P,h,st,w){const n=P.length,cor=[],N=PONTAS(n);for(const p of P){let c=p.k%8;while(cor.includes(c))c=(c+1)%8;cor.push(c)}
     // todo mundo já começa com uma peça na rua, para ninguém ficar só olhando
-    return{tipo:'ludo',J:P.map(p=>p.id),nm:P.map(p=>p.n),lk:P.map(p=>p.k),cor,h,st,q:P.map(p=>w[p.id]||0),N,br:P.map((_,i)=>n===2?i*2:N===4?i:Math.round(i*8/n)),pc:P.map(()=>Array.from({length:PECAS},(_,i)=>i?-1:0)),turn:st%n,ph:'rola',ds:[],bis:0,s2:0,lt:null,nb:0,fora:[],fim:-1}},
+    return{tipo:'ludo',J:P.map(p=>p.id),nm:P.map(p=>p.n),lk:P.map(p=>p.k),cor,h,st,q:P.map(p=>w[p.id]||0),N,br:P.map((_,i)=>n===2?i*2:N===4?i:Math.round(i*8/n)),pc:P.map(()=>Array.from({length:PECAS},(_,i)=>i?-1:0)),turn:st%n,ph:'rola',ds:[],bo:0,bis:0,s2:0,lt:null,nb:0,fora:[],fim:-1}},
   // bloqueio: duas peças da mesma cor na mesma casa da volta. Ninguém passa nem para ali, nem o dono
   bloq:(m,c)=>c>=0&&m.pc.some((P,z)=>L.vivo(m,z)&&P.filter(p=>L.cel(m,z,p)===c).length>1),
   noBloq:(m,s,i)=>{const p=m.pc[s][i],c=L.cel(m,s,p);return c>=0&&m.pc[s].filter(q=>q===p).length>1},
@@ -1802,18 +1802,21 @@ const L=J.L={
   par:m=>!!m.lt&&m.lt.d[0]===m.lt.d[1],cabe:(m,s,p,d)=>p<0?L.par(m):p+d<=L.G(m),
   livre:(m,s,p,d)=>{if(p<0)return!L.bloq(m,L.cel(m,s,0));for(let k=1;k<=d;k++)if(L.bloq(m,L.cel(m,s,p+k)))return false;return true},
   // jogadas possíveis [peça, dado]. Dados iguais com bloqueio formado: o primeiro tem que mexer o bloqueio
-  ops(m){const s=m.turn,O=[...new Set(m.ds)].flatMap(d=>m.pc[s].flatMap((p,i)=>L.cabe(m,s,p,d)&&L.livre(m,s,p,d)?[[i,d]]:[]));if(m.ds.length===2&&m.ds[0]===m.ds[1]){const Q=O.filter(([i])=>L.noBloq(m,s,i));if(Q.length)return Q}return O},
+  // quem comeu (bo) anda 25 com uma peça que já está na rua, antes de usar o outro dado
+  ops(m){const s=m.turn;if(m.bo)return m.pc[s].flatMap((p,i)=>p>=0&&L.cabe(m,s,p,COMEU)&&L.livre(m,s,p,COMEU)?[[i,COMEU]]:[]);const O=[...new Set(m.ds)].flatMap(d=>m.pc[s].flatMap((p,i)=>L.cabe(m,s,p,d)&&L.livre(m,s,p,d)?[[i,d]]:[]));if(m.ds.length===2&&m.ds[0]===m.ds[1]){const Q=O.filter(([i])=>L.noBloq(m,s,i));if(Q.length)return Q}return O},
   obriga:m=>m.ds.length===2&&m.ds[0]===m.ds[1]&&L.ops(m).some(([i])=>L.noBloq(m,m.turn,i)),
   rola(m,R=rnd){if(m.ph!=='rola')return;const s=m.turn,d=[1+R(6),1+R(6)],par=d[0]===d[1];m.s2=par?m.s2+1:0;m.bis=par?1:0;m.lt={n:++m.nb,s,d,mv:[]};if(m.s2===3){m.lt.tres=1;return L.passa(m)}m.ds=d.slice();L.segue(m)},
   // gasta os dados que sobraram; quando só existe uma jogada, ela sai sozinha
-  segue(m){const s=m.turn,O=L.ops(m);if(!O.length){if(m.ds.some(d=>m.pc[s].some(p=>L.cabe(m,s,p,d)&&!L.livre(m,s,p,d))))m.lt.pre=1;m.ds=[];if(m.bis){m.bis=0;m.ph='rola'}else L.passa(m);return}
+  segue(m){const s=m.turn;if(m.bo&&!L.ops(m).length){m.bo=0;m.lt.mv.at(-1).sem=1}const O=L.ops(m);if(!O.length){if(m.ds.some(d=>m.pc[s].some(p=>L.cabe(m,s,p,d)&&!L.livre(m,s,p,d))))m.lt.pre=1;m.ds=[];if(m.bis){m.bis=0;m.ph='rola'}else L.passa(m);return}
     m.ph='move';if(new Set(O.map(([i,d])=>m.pc[s][i]+'.'+d)).size===1)L.anda(m,...O[0])},
   presas:(m,s,b)=>{const c=L.cel(m,s,b),o=[];if(c<0||L.segura(m,c))return o;m.pc.forEach((P,z)=>{if(z!==s&&L.vivo(m,z))P.forEach((p,i)=>{if(L.cel(m,z,p)===c)o.push([z,i])})});return o},
-  anda(m,i,d){if(m.ph!=='move'||!L.ops(m).some(o=>o[0]===i&&o[1]===d))return;const s=m.turn,ob=L.obriga(m)?1:0,a=m.pc[s][i],b=a<0?0:a+d,X=L.presas(m,s,b),G=L.G(m);m.pc[s][i]=b;for(const[z,j]of X)m.pc[z][j]=-1;m.lt.mv.push({i,a,b,x:X,ch:b===G?1:0,bl:L.noBloq(m,s,i)?1:0,ob});m.ds.splice(m.ds.indexOf(d),1);
-    if(m.pc[s].every(p=>p===G))return L.ganha(m,s);if(X.length||b===G)m.bis=1;L.segue(m)},
-  passa(m){const n=m.J.length;let t=m.turn;do t=(t+1)%n;while(!L.vivo(m,t));m.turn=t;m.ph='rola';m.s2=m.bis=0;m.ds=[]},ganha(m,s){m.fim=s;m.ph='fim';m.ds=[];m.q[s]++},
+  anda(m,i,d){if(m.ph!=='move'||!L.ops(m).some(o=>o[0]===i&&o[1]===d))return;const s=m.turn,ob=L.obriga(m)?1:0,bo=m.bo?1:0,a=m.pc[s][i],b=a<0?0:a+d,X=L.presas(m,s,b),G=L.G(m);m.pc[s][i]=b;for(const[z,j]of X)m.pc[z][j]=-1;m.lt.mv.push({i,a,b,x:X,ch:b===G?1:0,bl:L.noBloq(m,s,i)?1:0,ob,bo});if(bo)m.bo=0;else m.ds.splice(m.ds.indexOf(d),1);
+    if(m.pc[s].every(p=>p===G))return L.ganha(m,s);if(X.length)m.bo=1;if(X.length||b===G)m.bis=1;L.segue(m)},
+  passa(m){const n=m.J.length;let t=m.turn;do t=(t+1)%n;while(!L.vivo(m,t));m.turn=t;m.ph='rola';m.s2=m.bis=m.bo=0;m.ds=[]},ganha(m,s){m.fim=s;m.ph='fim';m.ds=[];m.q[s]++},
   tira(m,s){if(m.ph==='fim'||!L.vivo(m,s))return;m.fora.push(s);m.pc[s]=m.pc[s].map(()=>-1);const V=L.vivos(m);if(V.length===1)return L.ganha(m,V[0]);if(m.turn===s)L.passa(m)},
-  faltam:(m,s)=>m.pc[s].reduce((a,p)=>a+L.G(m)-Math.max(p,-1),0),prontas:(m,s)=>m.pc[s].filter(p=>p===L.G(m)).length
+  faltam:(m,s)=>m.pc[s].reduce((a,p)=>a+L.G(m)-Math.max(p,-1),0),prontas:(m,s)=>m.pc[s].filter(p=>p===L.G(m)).length,
+  // acabar antes da hora: mais peças no sol; no empate, quem andou mais
+  lider:m=>L.vivos(m).map(s=>[L.prontas(m,s),-L.faltam(m,s),s]).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0][2],acaba(m){if(m.ph==='fim')return;m.cedo=1;L.ganha(m,L.lider(m))}
 };
 
 /* ---------- desenho: tudo em casas, a partir do centro; cada lado é o de cima girado de 90 em 90 graus ---------- */
@@ -1843,25 +1846,26 @@ const chao=m=>{const T=L.T(m),{C,K:KC}=TAB[m.N],dono=k=>m.br.indexOf(k),cor=k=>d
 /* ---------- telas ---------- */
 const loc=()=>!!J.S.lloc,jogo=()=>loc()?J.S.ml:J.V?.doc?.g,quem=m=>loc()?(m.ph==='fim'?-1:m.turn):J.V.eu(),rt=x=>J.V?J.V.rt(x):x;
 let base='',disp=null,chv='',an=null,tA=0,info='',tI=0;
-const age=f=>{if(an)return;if(loc()){f(J.S.ml);save();D.ludom()}else if(J.V.lig>0)J.V.faz(f);else diz('Sem sinal agora. Espere voltar e toque de novo.')};
+const age=f=>{if(!an)manda(f)},manda=f=>{if(loc()){f(J.S.ml);save();D.ludom()}else if(J.V.lig>0)J.V.faz(f);else diz('Sem sinal agora. Espere voltar e toque de novo.')};
 const nm=(m,s,e)=>s===e&&!loc()?'você':esc(m.nm[s]),NM=(m,s,e)=>s===e&&!loc()?'Você':esc(m.nm[s]);
 // só conta o que muda o jogo; jogada comum não vira texto
 const conta=(m,t,e)=>{if(!t)return'';if(t.tres)return'Dados iguais 3 vezes: perdeu a vez.';const X=[...new Set(t.mv.flatMap(v=>v.x.map(([z])=>z)))];
   if(!t.mv.length)return m.ph==='move'?'':t.pre?'Preso no bloqueio.':t.d[0]!==t.d[1]&&m.pc[t.s].some(p=>p<0)?'Só sai da casinha com dados iguais.':'Sem jogada.';
-  return X.length?`Mandou ${list(X.map(z=>nm(m,z,e)))} para casa!`:t.mv.some(v=>v.ch)?'Chegou no sol!':t.mv.at(-1).bl?'Fez um bloqueio!':''};
+  return X.length?`Mandou ${list(X.map(z=>nm(m,z,e)))} para casa${t.mv.some(v=>v.bo)?` e andou ${COMEU}`:''}!${t.mv.some(v=>v.sem)?` Nenhuma peça podia andar ${COMEU}.`:''}`:t.mv.some(v=>v.ch)?'Chegou no sol!':t.mv.at(-1).bl?'Fez um bloqueio!':''};
 // última jogada em uma linha: fica na tela para quem não viu os dados rolarem
 const ultima=(m,t,e)=>t?`${NM(m,t.s,e)} tirou ${t.d[0]} e ${t.d[1]}. ${conta(m,t,e)}`.trim():'';
 const B=(a,t,c='alt',i='')=>`<button class="${c}" data-a="${a}"${i===''?'':` data-i="${i}"`}>${t}</button>`;
 // dado escolhido por quem está na vez (só nesta tela)
 let dv=0,pula='',toque=0;const dadoV=(m,O=L.ops(m))=>O.some(o=>o[1]===dv)?dv:O[0]?.[1];
+const ficha25=([c,k])=>`<svg class="dd" viewBox="0 0 30 30" role="img" aria-label="${COMEU}"><rect x="1" y="1" width="28" height="28" rx="6" fill="${c}"/><text x="15" y="20.800" text-anchor="middle" font-size="17" font-weight="700" fill="${k}">${COMEU}</text></svg>`;
 const dois=(m,t,v=t.d,c='')=>`<div class="dG${c}">${v.map(d=>J.dado(d,CR[m.cor[t.s]],'')).join('')}</div>`;
 const painel=(m,e)=>{const s=m.turn,eu=e===s&&m.ph!=='fim',t=m.lt;let h='',p='',b='';
-  if(an){h=NM(m,an.t.s,e);p=an.f===2?conta(m,t,e):'';b=dois(m,an.t,an.f?an.t.d:an.v,an.f?'':' ro')}
-  else if(m.ph==='fim'){h=`${NM(m,m.fim,e)} ganhou!`;const V=m.J.map((_,z)=>[m.q[z],esc(m.nm[z])]).filter(z=>z[0]).sort((a,c)=>c[0]-a[0]);p=`Vitórias: ${V.map(z=>z[1]+' '+z[0]).join(', ')}`;b=`<div class="bB">${B('luOutra','Jogar outra','go')}</div>`}
+  if(an){h=NM(m,an.t.s,e);p=an.f===2?conta(m,t,e):an.b?`Comeu! Anda ${COMEU}.`:'';b=an.b&&an.f<2?`<div class="dG">${ficha25(CR[m.cor[an.t.s]])}</div>`:dois(m,an.t,an.f?an.t.d:an.v,an.f?'':' ro')}
+  else if(m.ph==='fim'){h=`${NM(m,m.fim,e)} ganhou!`;const V=m.J.map((_,z)=>[m.q[z],esc(m.nm[z])]).filter(z=>z[0]).sort((a,c)=>c[0]-a[0]);p=`${m.cedo?`Acabou antes da hora, com ${L.prontas(m,m.fim)===1?'1 peça':L.prontas(m,m.fim)+' peças'} no sol. `:''}Vitórias: ${V.map(z=>z[1]+' '+z[0]).join(', ')}`;b=`<div class="bB">${B('luOutra','Jogar outra','go')}</div>`}
   else if(!eu){h=`Vez de ${esc(m.nm[s])}`;p=info||(!loc()&&!J.V.vistoV(m.J[s])?'Celular sem sinal. Dá para pular a vez no Menu.':e<0&&!J.S.vv?.tela?'Você entra na próxima partida.':ultima(m,t,e))}
   else if(m.ph==='rola'){h=loc()?`Vez de ${esc(m.nm[s])}`:'Sua vez';p=info||ultima(m,t,e)+(t&&t.s===s?' Jogue de novo.':'');b=`<div class="bB">${B('luRola','Jogar os dados','go')}</div>`}
-  else{const O=L.ops(m),d=dadoV(m,O);h=`${loc()?esc(m.nm[s])+', ande':'Ande'} ${d}`;p=info||(L.obriga(m)?'Dados iguais: mexa o seu bloqueio.':O.some(([i])=>m.pc[s][i]<0)?'Dados iguais: dá para tirar peça da casinha.':'Toque na peça.');
-    b=`<div class="dG">${m.ds.map(v=>`<button data-a="luDado" data-i="${v}" aria-label="Usar o ${v}" class="${v===d?'us':''}"${O.some(o=>o[1]===v)?'':' disabled'}>${J.dado(v,CR[m.cor[s]],'')}</button>`).join('')}</div>`}
+  else{const O=L.ops(m),d=dadoV(m,O);h=`${loc()?esc(m.nm[s])+', ande':'Ande'} ${d}`;p=info||(m.bo?`Comeu! Toque na peça que vai andar ${COMEU}.`:L.obriga(m)?'Dados iguais: mexa o seu bloqueio.':O.some(([i])=>m.pc[s][i]<0)?'Dados iguais: dá para tirar peça da casinha.':'Toque na peça.');
+    b=`<div class="dG">${m.bo?ficha25(CR[m.cor[s]]):''}${m.ds.map(v=>`<button data-a="luDado" data-i="${v}" aria-label="Usar o ${v}" class="${v===d?'us':''}"${O.some(o=>o[1]===v)?'':' disabled'}>${J.dado(v,CR[m.cor[s]],'')}</button>`).join('')}</div>`}
   return `<div><h3><span>${h}</span></h3>${p?`<p>${p}</p>`:''}</div>${b}`};
 const pintaPainel=()=>{const m=jogo();if(!m)return;J.V.bota('luP',painel(m,quem(m)));const z=CR[m.cor[an?an.t.s:m.ph==='fim'?m.fim:m.turn]];$('luP').style.cssText=`--c:${z[0]};--k:${z[1]}`};
 // peças na mesma casa se dividem; a posição vem de disp, que a animação muda passo a passo
@@ -1870,10 +1874,10 @@ const pecas=(m,e)=>{const g=new Map(),eu=!an&&e===m.turn&&m.ph==='move',o=eu?L.o
 const monta=m=>{const k=[m.h,m.N,m.J.join()].join('|');if(base===k)return false;base=k;disp=structuredClone(m.pc);const H=LM;$('luS').setAttribute('viewBox',`${-H} ${-H} ${2*H} ${2*H}`);$('luS').innerHTML=chao(m)+'<g id="luB"></g>'+m.pc.map((P,s)=>P.map((_,i)=>`<g class="pz" id="pz${s}_${i}"><circle class="ha" r="45"/>${J.tampa('',CR[m.cor[s]]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`).join('')).join('');return true};
 // os dados rolam, cada jogada anda casa por casa e quem foi comido volta para casa. de = quantas jogadas desta rodada já apareceram
 const anima=(m,de)=>{clearTimeout(tA);const t=m.lt,so=de>=0,a=an={t,f:so?1:0,v:[1,4]};let k=so?de:0;const fim=()=>{if(an!==a)return;an=null;disp=structuredClone(jogo()?.pc||m.pc);if(J.S.scr==='ludom')D.ludom()};
-  const passo=p=>{if(an!==a)return;if(J.S.scr!=='ludom'){an=null;return}const v=t.mv[k];disp[t.s][v.i]=p;pecas(m,-1);if(p<v.b)tA=setTimeout(passo,rt(150),p+1);else tA=setTimeout(()=>{if(an!==a)return;for(const[z,j]of v.x)disp[z][j]=-1;k++;const ult=k>=t.mv.length;if(ult)a.f=2;pecas(m,-1);pintaPainel();tA=setTimeout(ult?fim:joga,rt(v.x.length||ult&&conta(m,t,-1)?1100:300))},rt(160))};
-  const joga=()=>{if(an!==a)return;const v=t.mv[k];passo(v.a<0?0:v.a+1)};
-  const anda=()=>{a.f=1;pintaPainel();if(k>=t.mv.length){a.f=2;pintaPainel();tA=setTimeout(fim,rt(m.ph==='move'&&quem(m)===m.turn?300:1100))}else tA=setTimeout(joga,rt(so?60:450))};
-  let n=so?0:7;const gira=()=>{if(an!==a)return;if(n-->0){a.v=a.v.map(v=>1+(v+Math.floor(Math.random()*5))%6);pintaPainel();tA=setTimeout(gira,rt(85))}else anda()};pecas(m,-1);gira()};
+  const passo=p=>{if(an!==a)return;if(J.S.scr!=='ludom'){an=null;return}const v=t.mv[k];disp[t.s][v.i]=p;pecas(m,-1);if(p<v.b)tA=setTimeout(passo,rt(v.bo?45:95),p+1);else tA=setTimeout(()=>{if(an!==a)return;for(const[z,j]of v.x)disp[z][j]=-1;k++;const ult=k>=t.mv.length;if(ult)a.f=2;pecas(m,-1);pintaPainel();tA=setTimeout(ult?fim:joga,rt(v.x.length||ult&&conta(m,t,-1)?900:180))},rt(110))};
+  const joga=()=>{if(an!==a)return;const v=t.mv[k];if(a.b!==!!v.bo){a.b=!!v.bo;pintaPainel()}passo(v.a<0?0:v.a+1)};
+  const anda=()=>{a.f=1;pintaPainel();if(k>=t.mv.length){a.f=2;pintaPainel();tA=setTimeout(fim,rt(m.ph==='move'&&quem(m)===m.turn?200:800))}else tA=setTimeout(joga,rt(so?40:300))};
+  let n=so?0:5;const gira=()=>{if(an!==a)return;if(n-->0){a.v=a.v.map(v=>1+(v+Math.floor(Math.random()*5))%6);pintaPainel();tA=setTimeout(gira,rt(75))}else anda()};pecas(m,-1);gira()};
 SCR.push('ludo','ludom');J.OPEN.ludo=()=>go('ludo');
 D.ludo=()=>{J.S.vj='ludo';if(J.S.ml&&!J.S.ml.ds)J.S.ml=null;if(!$('l0I').innerHTML)$('l0I').innerHTML=J.arteLudo(1);$('l0V').hidden=$('l0T').hidden=!J.FORA;$('l0F').hidden=!!J.FORA;if(J.SITE)$('l0F').href=J.SITE+'#ludo';$('l0Vb').textContent=J.S.vv?.doc?'Entrar na sala ao vivo':'Jogar ao vivo';
   const l=J.S.ml&&J.S.ml.ph!=='fim';$('l0Ub').textContent=l?'Continuar a partida neste celular':'Um celular só';$('l0Us').textContent=l?`Vez de ${J.S.ml.nm[J.S.ml.turn]}`:'Passando de mão em mão'};
@@ -1897,12 +1901,13 @@ $('luS').addEventListener('keydown',ev=>{const el=ev.target.closest('.pz.sim');i
 Object.assign(A,{
   luVivo(){J.S.lloc=0;if(J.S.vv)J.S.vv.tela=0;J.V.abre('ludo')},luTela(){J.S.lloc=0;J.V.telao('ludo')},
   luUm(){if(J.S.ml&&J.S.ml.ph!=='fim'){J.S.lloc=1;J.V.cx.lu=0;return go('ludom')}const t=J.S.t;if(!t){J.S.next='ludo';return go('roda')}if(t.n>8){$('l0E').textContent='O ludo vai até 8 pessoas.';return}J.S.ml=L.novo(Array.from({length:t.n},(_,i)=>({id:'r'+i,n:J.who(i),k:i})),(J.S.ml?.h||0)+1,rnd(t.n),{});J.S.lloc=1;J.V.cx.lu=0;go('ludom');J.awake()},
-  luRola(){dv=0;if(meu()?.ph==='rola')age(g=>L.rola(g))},luAnda(_,i){const m=meu();if(m?.ph!=='move')return;const O=L.ops(m),d=dadoV(m,O);if(!O.some(o=>o[0]===i&&o[1]===d))return diz(L.obriga(m)?'Mexa o bloqueio primeiro.':L.cabe(m,m.turn,m.pc[m.turn][i],d)?'Tem um bloqueio no caminho.':m.pc[m.turn][i]<0?'Só sai da casinha com dados iguais.':`Essa peça não pode andar ${d}.`);if(Date.now()-toque<250)return;toque=Date.now();age(g=>L.anda(g,i,d))},
+  luRola(){dv=0;if(meu()?.ph==='rola')age(g=>L.rola(g))},luAnda(_,i){const m=meu();if(m?.ph!=='move')return;const O=L.ops(m),d=dadoV(m,O);if(!O.some(o=>o[0]===i&&o[1]===d))return diz(m.bo&&m.pc[m.turn][i]<0?`Os ${COMEU} são só para peça que já saiu da casinha.`:L.obriga(m)?'Mexa o bloqueio primeiro.':L.cabe(m,m.turn,m.pc[m.turn][i],d)?'Tem um bloqueio no caminho.':m.pc[m.turn][i]<0?'Só sai da casinha com dados iguais.':`Essa peça não pode andar ${d}.`);if(Date.now()-toque<250)return;toque=Date.now();age(g=>L.anda(g,i,d))},
   luDado(_,v){const m=meu();if(m?.ph==='move'){dv=v;info='';pecas(m,quem(m));pintaPainel()}},
   luOutra(){if(!loc())return A.vComeca();const o=J.S.ml;J.S.ml=L.novo(o.J.map((id,i)=>({id,n:o.nm[i],k:o.lk[i]})),o.h+1,o.st+1,Object.fromEntries(o.J.map((id,i)=>[id,o.q[i]])));J.V.cx.lu=0;save();D.ludom()},
-  luMenu(){const m=jogo(),l=loc();pula=[m.h,m.nb,m.turn].join();ask(`<h2>Ludo</h2><button class="go" data-a="shut">Voltar para a partida</button><button class="alt" data-a="luRegras">Regras</button>${l?'':'<button class="alt" data-a="vChama">Chamar gente ou trocar de jogo</button>'}${!l&&m.ph!=='fim'&&m.turn!==quem(m)?`<button class="alt" data-a="luPula">Pular a vez de ${esc(m.nm[m.turn])}</button>`:''}${l||m.ph==='fim'?'':'<button class="alt" data-a="vMenuT">Tirar alguém que foi embora</button>'}<button class="alt" data-a="luNova">Começar outra partida</button><button class="alt" data-a="${l?'luSaiu':'vSai'}">${l?'Sair':'Sair da sala'}</button>`)},
-  luPula(){shut();age(g=>{if(g.ph!=='fim'&&[g.h,g.nb,g.turn].join()===pula)L.passa(g)})},luNova(){shut();A.luOutra()},luSaiu(){shut();J.S.lloc=0;go('ludo')},
-  luRegras(){shut();ask(`<h2>Ludo</h2><ol><li>Leve as 4 peças até o sol, no meio.</li><li>Cada dado anda uma peça.</li><li>Da casinha, a peça só sai com <b>dados iguais</b>. Cada dado tira uma.</li><li>Caiu em cima de alguém? A peça volta para casa e você joga de novo.</li><li>Na <b>estrela</b> ninguém é comido.</li><li><b>Duas peças juntas</b> são um bloqueio: ninguém passa.</li><li><b>Dados iguais</b> jogam de novo, mas quem tem bloqueio precisa mexer nele primeiro. Três vezes seguidas perde a vez.</li><li>Para entrar no sol, o número é exato.</li></ol><button class="go" data-a="shut">Entendi</button>`)}
+  luMenu(){const m=jogo(),l=loc();pula=[m.h,m.nb,m.turn].join();ask(`<h2>Ludo</h2><button class="go" data-a="shut">Voltar para a partida</button><button class="alt" data-a="luRegras">Regras</button>${l?'':'<button class="alt" data-a="vChama">Chamar gente ou trocar de jogo</button>'}${!l&&m.ph!=='fim'&&m.turn!==quem(m)?`<button class="alt" data-a="luPula">Pular a vez de ${esc(m.nm[m.turn])}</button>`:''}${l||m.ph==='fim'?'':'<button class="alt" data-a="vMenuT">Tirar alguém que foi embora</button>'}${m.ph==='fim'?'':'<button class="alt" data-a="luFim">Acabar agora</button>'}<button class="alt" data-a="luNova">Começar outra partida</button><button class="alt" data-a="${l?'luSaiu':'vSai'}">${l?'Sair':'Sair da sala'}</button>`)},
+  luFim(){shut();ask(`<h2>Acabar agora?</h2><p>Ganha quem tem mais peças no sol. Se empatar, quem andou mais.</p><button class="go" data-a="luAcaba">Acabar para todos</button><button class="alt" data-a="shut">Continuar jogando</button>`)},luAcaba(){shut();manda(g=>L.acaba(g))},
+  luPula(){shut();manda(g=>{if(g.ph!=='fim'&&[g.h,g.nb,g.turn].join()===pula)L.passa(g)})},luNova(){shut();A.luOutra()},luSaiu(){shut();J.S.lloc=0;go('ludo')},
+  luRegras(){shut();ask(`<h2>Ludo</h2><ol><li>Leve as 4 peças até o sol, no meio.</li><li>Cada dado anda uma peça.</li><li>Da casinha, a peça só sai com <b>dados iguais</b>. Cada dado tira uma.</li><li>Comeu alguém? A peça volta para casa, você anda <b>25 casas</b> com uma peça sua e joga de novo.</li><li>Na <b>estrela</b> ninguém é comido.</li><li><b>Duas peças juntas</b> são um bloqueio: ninguém passa.</li><li><b>Dados iguais</b> jogam de novo, mas quem tem bloqueio precisa mexer nele primeiro. Três vezes seguidas perde a vez.</li><li>Para entrar no sol, o número é exato.</li></ol><button class="go" data-a="shut">Entendi</button>`)}
 });
 }
 </script>
